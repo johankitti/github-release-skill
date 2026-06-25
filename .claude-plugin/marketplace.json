@@ -1,0 +1,14 @@
+{
+  "name": "github-release-skill",
+  "owner": {
+    "name": "Johan Söderberg",
+    "url": "https://github.com/johankitti"
+  },
+  "plugins": [
+    {
+      "name": "github-release",
+      "source": "./",
+      "description": "Generate categorized release notes for any GitHub repo and optionally publish them as a GitHub Release."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "github-release",
+  "version": "1.0.0",
+  "description": "Generate categorized release notes for any GitHub repo and optionally publish them as a GitHub Release. Conventional-commit aware, monorepo-friendly, with a hard publish-confirmation gate.",
+  "author": {
+    "name": "Johan Söderberg",
+    "url": "https://github.com/johankitti"
+  },
+  "homepage": "https://github.com/johankitti/github-release-skill",
+  "license": "MIT",
+  "keywords": [
+    "release",
+    "changelog",
+    "release-notes",
+    "github",
+    "gh",
+    "semver",
+    "conventional-commits"
+  ]
+}
