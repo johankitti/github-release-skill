@@ -33,10 +33,10 @@ Resolve these once, up front:
   Set `<REPO>` = `https://github.com/<nameWithOwner>` and `<BRANCH>` = the default branch (often
   `main`). If the user named a different repo, pass `--repo <owner>/<name>` to every `gh` call below.
 - **Tag pattern** - how this repo names version tags. Default: `v*` (e.g. `v1.4.2`). For a monorepo
-  that tags per-package/app, the user supplies a prefix, e.g. `apps/web/v*` or `pkg-name@v*`. Ask
-  only if the existing tags are ambiguous; otherwise infer from `git tag` output.
+  that tags per-package/app, the user supplies a prefix, e.g. `pkg-name@v*`, `services/api/v*`, or
+  `crates/foo/v*`. Ask only if the existing tags are ambiguous; otherwise infer from `git tag` output.
 - **Path filter (optional, monorepos)** - a list of directories whose changes are in scope (e.g.
-  `apps/web`, plus shared packages it consumes). When set, PRs that touch none of these paths are
+  `services/api`, plus shared libraries it consumes). When set, PRs that touch none of these paths are
   discarded in Step 4. For a single-package repo, leave this empty (every merged PR is in scope).
 
 ## Background (how a GitHub release is cut here)
@@ -127,7 +127,7 @@ gh pr diff <num>            # or: git show <sha> -- <path>
   `bug`, `dependencies`) and a short read of each title to sort it into Features / Fixes / omit.
 
 ### Step 6 - Normalize the displayed scope (optional)
-If titles carry a conventional-commit scope, keep specific scopes verbatim (e.g. `fix(Modal): ...`).
+If titles carry a conventional-commit scope, keep specific scopes verbatim (e.g. `fix(parser): ...`).
 For a monorepo, a scope that merely repeats the package/app name is redundant in package-scoped notes
 - rewrite it to the specific feature/area the PR touched (inferred from the changed files), or drop
   the scope entirely (`fix: ...`) rather than restate the package name. Only the scope token changes;
@@ -145,7 +145,7 @@ features). Use this, or give another?" If the user already named a version when 
 skip the question.
 
 Set `<NEW-TAG>` to the tag built from the chosen version (preserving the repo's prefix, e.g. `v1.5.0`
-or `apps/web/v1.5.0`). The Full Changelog compare link is `<REPO>/compare/<BASE>...<NEW-TAG>`.
+or `services/api/v1.5.0`). The Full Changelog compare link is `<REPO>/compare/<BASE>...<NEW-TAG>`.
 
 ### Step 8 - Emit the preview (inside ONE copyable code block)
 Print the entire release notes inside a single fenced code block so the chat UI shows a **copy
