@@ -1,6 +1,6 @@
 ---
 name: github-release
-description: "Generate categorized release notes for a GitHub repo by comparing the default branch against the latest version tag, then optionally publish them as a GitHub Release. Use when the user asks to draft/cut a release, generate release notes or a changelog, create a GitHub Release, or 'what changed since the last release'. Works with conventional-commit PR titles and squash-merge workflows; supports optional monorepo path filtering and a configurable tag prefix. Prints a copyable New Features / Fixes / Package Updates preview, optionally reports CI status, then offers a gated go/no-go. Publishing is a separate, explicitly-confirmed step."
+description: "Generate categorized release notes for a GitHub repo by comparing the default branch against the latest version tag, then optionally publish them as a GitHub Release. Use when the user asks to draft/cut a release, generate release notes or a changelog, create a GitHub Release, or 'what changed since the last release'. Works with conventional-commit PR titles and squash-merge workflows; supports optional monorepo path filtering and a configurable tag prefix. Prints a copyable New Features / Fixes / Package Updates preview - detailed by default (granular per-PR sub-bullets) or concise (one line per PR) on request - optionally reports CI status, then offers a gated go/no-go. Publishing is a separate, explicitly-confirmed step."
 license: MIT
 ---
 
@@ -38,6 +38,12 @@ Resolve these once, up front:
 - **Path filter (optional, monorepos)** - a list of directories whose changes are in scope (e.g.
   `services/api`, plus shared libraries it consumes). When set, PRs that touch none of these paths are
   discarded in Step 4. For a single-package repo, leave this empty (every merged PR is in scope).
+- **Detail level** - `detailed` (default) or `concise`. **Detailed** expands each kept feature/fix PR
+  into a bold lead-in with granular, user-facing sub-bullets read from the PR body (Step 8.5).
+  **Concise** renders one flat bullet per PR from its title (skip Step 8.5). Honor whatever the user
+  asked for when invoking (e.g. "concise notes", "brief", "one line per PR" -> concise; "detailed",
+  "full", "granular" -> detailed); default to detailed if they didn't say. Package Updates are always
+  one line per PR regardless of level.
 
 ## Background (how a GitHub release is cut here)
 
@@ -154,7 +160,31 @@ blocks, not on rendered headings/bullets). Use a ` ```markdown ` fence. Omit any
 merge order within each section (newest first, as `git log` returned). One blank line between
 sections. End with the Full Changelog footer line (GitHub's standard format).
 
-Emit exactly (the outer fence is what the user copies; the inner content is the release body):
+Render according to the **detail level** from Step 0 (the outer fence is what the user copies; the
+inner content is the release body):
+
+**Detailed** (default) - expand each kept feature/fix PR into a **bold lead-in + granular
+sub-bullets** as defined in Step 8.5; Package Updates stay as flat one-line entries:
+
+````
+```markdown
+### New Features
+**<Area> - <short summary>** ([#NNNN](<url>) by @<author>)
+* <one discrete change>
+* <another discrete change>
+
+### Fixes
+**<Area> - <short summary>** ([#NNNN](<url>) by @<author>)
+* <one discrete change>
+
+### Package Updates
+* <pr title> by @<author login> in <pr url>
+
+**Full Changelog**: <REPO>/compare/<BASE>...<NEW-TAG>
+```
+````
+
+**Concise** - one flat bullet per PR from its title (skip Step 8.5 entirely):
 
 ````
 ```markdown
@@ -173,6 +203,38 @@ Emit exactly (the outer fence is what the user copies; the inner content is the 
 
 After (outside) the code block, print a one-line summary, e.g.:
 `scanned N PRs since <BASE> - kept X (Y features / Z fixes / W package updates), discarded D.`
+
+### Step 8.5 - Expand each kept PR into granular bullets (detailed level only)
+
+Skip this step entirely if the detail level from Step 0 is **concise** - Step 8 already emitted the
+flat one-line-per-PR preview and there is nothing more to do here.
+
+Don't just list one bullet per PR from its title. For each kept feature/fix PR, read its full
+`title` + `body` and break out every distinct thing it added/changed/fixed as its own sub-bullet:
+```bash
+gh pr view <num> --json title,body
+```
+Render each PR as a **bold lead-in** (normalized scope/area from Step 6 + the PR link + `by @author`)
+followed by indented sub-bullets, one per discrete change:
+
+````
+**<Area> - <short summary>** ([#NNNN](<url>) by @<author>)
+* <one discrete change>
+* <another discrete change>
+````
+
+Rules:
+- Pull the granular items straight from the PR description's own bullet points / prose - the body is
+  the source of truth, the title is just the headline.
+- Keep sub-bullets **user-facing**. Drop dev-only noise: typecheck/lint mentions, "verified locally
+  via Playwright", removed test helpers, backend-deploy gating caveats, and pure e2e/CI scaffolding.
+  (Include an e2e re-enablement only if it's the PR's point.)
+- If two PRs iterate on the same fix, keep them separate but note the overlap to the user (offer to
+  de-dupe into one reader-facing entry).
+- **Package Updates** stay as flat one-line entries (a dependency bump has nothing to expand) unless
+  the PR bundles several notable upgrades worth listing.
+- Still group everything under New Features / Fixes / Package Updates and end with the Full Changelog
+  footer line, exactly as in Step 8.
 
 ### Step 9 - Report CI status (optional but recommended)
 Goal: not "is CI green somewhere" but **"has CI actually run, and passed, against the exact commit

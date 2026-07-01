@@ -21,11 +21,17 @@ Compare your default branch against the latest version tag, sort merged PRs into
 
 ```markdown
 ### New Features
-* feat: streaming token usage in the status line by @ada in https://github.com/acme/app/pull/412
-* feat(parser): support trailing commas by @lin in https://github.com/acme/app/pull/408
+**Status line - streaming token usage** ([#412](https://github.com/acme/app/pull/412) by @ada)
+* live input/output token counts update as the response streams
+* per-request cost estimate shown alongside the totals
+
+**Parser - trailing comma support** ([#408](https://github.com/acme/app/pull/408) by @lin)
+* trailing commas accepted in arrays and object literals
+* clearer error message pointing at the offending token
 
 ### Fixes
-* fix: retry on 429 with backoff by @ada in https://github.com/acme/app/pull/410
+**Retry on rate limits** ([#410](https://github.com/acme/app/pull/410) by @ada)
+* 429 responses now retry with exponential backoff instead of failing immediately
 
 ### Package Updates
 * chore(deps): bump undici to 6.21.0 by @renovate[bot] in https://github.com/acme/app/pull/405
@@ -46,6 +52,7 @@ Compare your default branch against the latest version tag, sort merged PRs into
 | 🧩 **Monorepo-friendly** | Optional path filter and configurable tag prefix (e.g. `pkg-name@v*` or `services/api/v*`) to cut per-package releases. |
 | 🔢 **Semver suggestion** | Patch / minor / major inferred from what's in the diff — always confirmed with you. |
 | 📋 **Copyable preview first** | The full release body is printed in a fenced block with a copy button; nothing is pushed to produce it. |
+| 📝 **Detailed or concise** | Detailed by default — each PR expands into granular, user-facing sub-bullets read from its description. Ask for *concise* to get one flat line per PR instead. |
 | 🚦 **CI gate (optional)** | Checks whether the exact commit you're about to tag actually passed CI, and gives a risk-weighted recommendation — not a raw status dump. |
 | 🔒 **Hard publish gate** | Tag + Release happen only after you explicitly say "release `<tag>`". Running the skill, approving the version, or "looks good" do **not** count as consent. |
 
@@ -114,6 +121,16 @@ When invoking, tell it the tag pattern and which paths are in scope, e.g.:
 > `/github-release` — tag pattern `services/api/v*`, in scope: `services/api` and `packages/core`
 
 Only PRs touching those paths are included, and the new tag preserves your prefix.
+
+### Detail level
+
+Notes are **detailed** by default: each feature/fix PR becomes a bold lead-in with granular,
+user-facing sub-bullets pulled from the PR description (as shown in the preview above). Ask for a
+flatter list when you'd rather have one line per PR:
+
+> `/github-release` — concise notes
+
+Package Updates are always one line per PR regardless of level.
 
 ## ⚙️ How publishing works
 
